@@ -7,7 +7,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
 
 function setup(t, clipboard) {
-  const dom = new JSDOM(html, { url: 'https://kapilchauhan.netlify.app/', runScripts: 'outside-only' });
+  const dom = new JSDOM(html, { url: 'https://kapilchauhan.is-a.dev/', runScripts: 'outside-only' });
   t.after(() => dom.window.close());
   if (clipboard) Object.defineProperty(dom.window.navigator, 'clipboard', { value: clipboard });
   dom.window.eval(script);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { join } from "node:path";
@@ -52,15 +53,63 @@ test("GitHub Pages redirects preserve each matching Netlify case path", async ()
   }
 });
 
+test("GitHub Pages CLI redirects the homepage and case pages to the portfolio domain", async () => {
+  const target = "https://kapilchauhan.is-a.dev";
+  const buildRedirect = (url) => spawnSync(process.execPath, [
+    join(root, "scripts", "build-site.mjs"), "--github-pages-redirect", "--target", url,
+  ], { encoding: "utf8" });
+
+  const build = buildRedirect(target);
+  assert.equal(build.status, 0, build.stderr);
+  assert.equal(build.stdout.trim(), `Built GitHub Pages redirect artifact for ${target}/`);
+
+  const refused = buildRedirect(`${target}:8443/`);
+  assert.equal(refused.status, 1, refused.stderr);
+  assert.match(refused.stderr, /HTTPS .*site root/);
+
+  for (const [file, path] of [
+    ["index.html", "/"],
+    ["404.html", "/"],
+    ["case/index.html", "/case/"],
+    ...caseFiles.slice(1).map((file) => [`case/${file}`, `/case/${file}`]),
+  ]) {
+    const page = await readFile(join(output, file), "utf8");
+    const destination = `${target}${path}`;
+    assert.ok(page.includes(`content="0; url=${destination}"`), file);
+    assert.ok(page.includes(`rel="canonical" href="${destination}"`), file);
+    assert.ok(page.includes(`window.location.replace("${destination}")`), file);
+    assert.ok(page.includes(`<a href="${destination}">`), file);
+  }
+});
+
+test("redirect target validation normalizes both permitted HTTPS roots", () => {
+  assert.equal(normalizeNetlifyTarget("https://example.netlify.app"), "https://example.netlify.app/");
+  assert.equal(normalizeNetlifyTarget("https://kapilchauhan.is-a.dev:443/"), "https://kapilchauhan.is-a.dev/");
+});
+
 test("redirect target validation rejects unsafe targets", () => {
   for (const target of [
+    "not a URL",
     "http://example.netlify.app/",
     "https://netlify.app/",
+    "https://example.netlify.app:8443/",
     "https://example.netlify.app/other",
     "https://example.netlify.app/?next=elsewhere",
     "https://user:pass@example.netlify.app/",
+    "http://kapilchauhan.is-a.dev/",
+    "https://kapilchauhan.is-a.dev:80/",
+    "https://kapilchauhan.is-a.dev:0/",
+    "https://kapilchauhan.is-a.dev/case/",
+    "https://kapilchauhan.is-a.dev/?next=elsewhere",
+    "https://kapilchauhan.is-a.dev/#work",
+    "https://user@kapilchauhan.is-a.dev/",
+    "https://:pass@kapilchauhan.is-a.dev/",
+    "https://other.is-a.dev/",
+    "https://www.kapilchauhan.is-a.dev/",
+    "https://kapilchauhan.is-a.dev.example.com/",
+    "https://kapilchauhan.is-a.dev./",
   ]) {
-    assert.throws(() => normalizeNetlifyTarget(target), /valid URL|HTTPS netlify\.app site root/);
+    assert.throws(() => normalizeNetlifyTarget(target), /valid URL|HTTPS .*site root/, target);
   }
 });
 

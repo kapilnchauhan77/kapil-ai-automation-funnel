@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kapilchauhan.netlify.app/sitemap.xml
+Sitemap: https://kapilchauhan.is-a.dev/sitemap.xml

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
-const origin = 'https://kapilchauhan.netlify.app';
+const origin = 'https://kapilchauhan.is-a.dev';
 const read = path => readFile(new URL(path, root), 'utf8');
 
 test('sitemap pages have unique metadata, canonical URLs and linked structured data', async () => {
@@ -66,6 +66,6 @@ test('canonical alternate paths redirect permanently and crawlers can read the s
   }
   const robots = await read('robots.txt');
   assert.match(robots, /User-agent: \*\s+Allow: \//);
-  assert.match(robots, /Sitemap: https:\/\/kapilchauhan\.netlify\.app\/sitemap.xml/);
+  assert.match(robots, /Sitemap: https:\/\/kapilchauhan\.is-a\.dev\/sitemap.xml/);
   assert.doesNotMatch(robots, /Disallow:\s*\//);
 });

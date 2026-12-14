@@ -1,3 +1,5 @@
+http://kapilchauhan.netlify.app/* https://kapilchauhan.is-a.dev/:splat 301!
+https://kapilchauhan.netlify.app/* https://kapilchauhan.is-a.dev/:splat 301!
 # Canonical URLs. Forced redirects prevent duplicate HTML pages.
 /index.html / 301!
 /case/index.html /case/ 301!

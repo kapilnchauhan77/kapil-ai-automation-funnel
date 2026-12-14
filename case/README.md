@@ -1,6 +1,6 @@
 # Case studies
 
-The live case-study base is `https://kapilchauhan.netlify.app/case/`.
+The live case-study base is `https://kapilchauhan.is-a.dev/case/`.
 Netlify runs `npm run build` and publishes `dist`. The build copies only the
 pages listed in `CASE_PAGES` in `scripts/build-site.mjs`: `case/index.html`
 plus the 11 named case files. `_template.html`, `_drafts`, this README, and

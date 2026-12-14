@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const portfolioRoot = dirname(scriptDirectory);
 const outputDirectory = join(portfolioRoot, "dist");
+const PORTFOLIO_HOST = "kapilchauhan.is-a.dev";
 
 const SITE_FILES = [
   "index.html",
@@ -119,16 +120,18 @@ export function normalizeNetlifyTarget(rawTarget) {
   }
 
   const isNetlifyHost = target.hostname.endsWith(".netlify.app") && target.hostname !== "netlify.app";
+  const isPortfolioHost = target.hostname === PORTFOLIO_HOST;
   if (
     target.protocol !== "https:" ||
-    !isNetlifyHost ||
+    (!isNetlifyHost && !isPortfolioHost) ||
+    target.port ||
     target.username ||
     target.password ||
     target.search ||
     target.hash ||
     target.pathname !== "/"
   ) {
-    throw new Error("Redirect target must be an HTTPS netlify.app site root");
+    throw new Error(`Redirect target must be an HTTPS site root on ${PORTFOLIO_HOST} or a netlify.app subdomain using the default port`);
   }
 
   return target.toString();
@@ -188,7 +191,7 @@ export async function buildGithubPagesRedirect(rawTarget) {
 function readTargetArgument(args) {
   const targetIndex = args.indexOf("--target");
   if (targetIndex === -1 || !args[targetIndex + 1]) {
-    throw new Error("GitHub Pages redirect mode requires --target <https://name.netlify.app/>");
+    throw new Error(`GitHub Pages redirect mode requires --target <url>. Use https://${PORTFOLIO_HOST}/ or an HTTPS netlify.app site root.`);
   }
   return args[targetIndex + 1];
 }
